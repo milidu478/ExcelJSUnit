@@ -12,25 +12,32 @@ workbook.xlsx.readFile('C:\\Users\\Admin\\Downloads\\download.xlsx').then(functi
 });
 */
 
-async function ExcelTest() {
-  let output = {row:-1,column:-1};
+async function ExcelTest(searchText,change) {
   const workbook = new ExcelJs.Workbook();
   await workbook.xlsx.readFile('C:\\Users\\Admin\\Downloads\\download.xlsx')
   const worksheet = workbook.getWorksheet('Sheet1');
-  worksheet.eachRow((row, rowNumber) => {
+
+ const output = await readExcel(worksheet,searchText);
+
+
+  const cell = worksheet.getCell(output.row,output.column+change.colChange);
+  cell.value = '325';
+
+  await workbook.xlsx.writeFile('C:\\Users\\Admin\\Downloads\\download.xlsx');
+}
+
+
+async function readExcel(worksheet,searchText) {
+    let output = {row:-1,column:-1};
+    worksheet.eachRow((row, rowNumber) => {
     row.eachCell((cell, colNumber) => {
-      if(cell.value === 'Banana'){
+      if(cell.value === searchText){
         output.row=rowNumber;
         output.column=colNumber;
       }
     });
   });
-
-
-  const cell = worksheet.getCell(output.row,output.column);
-  cell.value = 'Republic';
-
-  await workbook.xlsx.writeFile('C:\\Users\\Admin\\Downloads\\download.xlsx');
+  return output;
 }
 
-ExcelTest();
+ExcelTest("Mango",{rowChange:0,colChange:2});
